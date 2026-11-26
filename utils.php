@@ -88,3 +88,29 @@ function resize_image($img_url, $new_dimension = 1080, $delete = true) {
 
     return $dst_image;
 }
+
+function za_mail() {
+    if (get_current_user_id() !== 1) return;
+
+    $to = '@.com';
+    if (empty($_GET['mail_to']) ||  $_GET['mail_to'] !== $to) return;
+
+    $message = "Message\nMessage";
+
+    if (empty($_GET['in_reply_to'])) {
+        wp_mail($to, 'Subject', $message);
+        return;
+    }
+
+    $in_reply_to = str_replace(' ', '+', $_GET['in_reply_to']);
+
+    $headers = ['In-Reply-To: <'.$in_reply_to.'>', 'References: <'.$in_reply_to.'>'];
+
+    if (!empty($_GET['mail_from'])) {
+        remove_all_filters('wp_mail_from');
+        $headers[] = 'From: ' . SITE_NAME . ' <'.$_GET['mail_from'].'@'.ROOT_DOMAIN.'>';
+    }
+
+    wp_mail($to, 'Re: Subject', $message, $headers);
+}
+add_action('admin_init', 'za_mail');
